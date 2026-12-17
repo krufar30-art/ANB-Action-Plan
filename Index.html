@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <base target="_top">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <style>
+    :root{--navy:#17365d;--blue:#2869a6;--bg:#f3f6fa;--ink:#1c2b3a;--muted:#6b7888;--line:#e2e8f0}
+    *{box-sizing:border-box}body{margin:0;background:var(--bg);font-family:Arial,"Noto Sans Thai",sans-serif;color:var(--ink)}
+    .top{background:linear-gradient(110deg,#17365d,#2869a6);color:white;padding:22px 28px;display:flex;justify-content:space-between;align-items:center}
+    .top h1{font-size:22px;margin:0}.top small{opacity:.85}.wrap{max-width:1200px;margin:24px auto;padding:0 18px}
+    .login{max-width:420px;margin:8vh auto;background:white;padding:28px;border-radius:16px;box-shadow:0 8px 30px #20344b18}
+    input,select,textarea{width:100%;padding:11px 12px;border:1px solid #cbd5e1;border-radius:8px;margin:6px 0 14px;font:inherit;background:white}
+    label{font-size:13px;font-weight:bold;color:#415267}button{border:0;border-radius:8px;padding:10px 15px;background:var(--blue);color:white;font-weight:bold;cursor:pointer}
+    button.secondary{background:#e8eef5;color:var(--navy)}button.danger{background:#a33b3b}.hidden{display:none!important}
+    .cards{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin:18px 0}.card,.panel{background:white;border:1px solid var(--line);border-radius:13px;padding:17px}
+    .num{font-size:27px;font-weight:bold;color:var(--navy);margin:8px 0}.muted{color:var(--muted);font-size:13px}
+    .tabs{display:flex;gap:8px;flex-wrap:wrap;margin:18px 0}.tabs button{background:#e4ebf3;color:#24415f}.tabs button.active{background:var(--navy);color:white}
+    table{width:100%;border-collapse:collapse;font-size:13px}th,td{text-align:left;padding:11px 9px;border-bottom:1px solid var(--line);vertical-align:top}th{color:#526276;background:#f8fafc}
+    .status{display:inline-block;padding:4px 8px;border-radius:20px;background:#edf2f7;font-size:11px}
+    .bar{height:8px;background:#e8edf3;border-radius:20px;overflow:hidden;min-width:70px}.bar span{display:block;height:100%;background:#3a9b72}
+    .row{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}.actions{display:flex;gap:8px;flex-wrap:wrap}
+    .notice{padding:10px 12px;border-radius:8px;background:#fff4df;color:#77520c;margin:12px 0;font-size:13px}
+    @media(max-width:800px){.cards{grid-template-columns:repeat(2,1fr)}.top{padding:18px}.row{grid-template-columns:1fr}table{min-width:700px}.tablewrap{overflow:auto}}
+  </style>
+</head>
+<body>
+  <header class="top"><div><h1>ANB School Action Plan</h1><small>ระบบบริหารแผนปฏิบัติการ โรงเรียนอนุบาลจอมบึง · ปีการศึกษา ๒๕๖๙</small></div><div id="userArea"></div></header>
+  <main class="wrap">
+    <section id="login" class="login">
+      <h2>เข้าสู่ระบบ</h2><p class="muted">กรุณาใช้อีเมลและรหัสผ่านที่ผู้ดูแลระบบกำหนด</p>
+      <label>อีเมล</label><input id="email" type="email" autocomplete="username">
+      <label>รหัสผ่าน</label><input id="password" type="password" autocomplete="current-password">
+      <button style="width:100%" onclick="doLogin()">เข้าสู่ระบบ</button><p id="loginMsg" class="muted"></p>
+    </section>
+    <section id="app" class="hidden">
+      <div class="cards">
+        <div class="card"><div class="muted">โครงการทั้งหมด</div><div class="num" id="count">0</div></div>
+        <div class="card"><div class="muted">งบประมาณอนุมัติ (บาท)</div><div class="num" id="budget">0</div></div>
+        <div class="card"><div class="muted">ใช้จ่ายแล้ว (บาท)</div><div class="num" id="spent">0</div></div>
+        <div class="card"><div class="muted">งบประมาณคงเหลือ (บาท)</div><div class="num" id="remaining">0</div></div>
+      </div>
+      <nav class="tabs">
+        <button class="active" onclick="tab('projects',this)">โครงการ</button>
+        <button onclick="tab('budgetTab',this)">งบประมาณ</button>
+        <button onclick="tab('approval',this)">อนุมัติ</button>
+        <button onclick="tab('reports',this)">รายงาน</button>
+      </nav>
+      <section id="projects" class="panel">
+        <div class="actions" style="justify-content:space-between"><div><h2>ทะเบียนโครงการ</h2><p class="muted">โครงการตามแผนปฏิบัติการประจำปี ๒๕๖๙</p></div><button onclick="newProject()">+ เพิ่มโครงการ</button></div>
+        <div class="tablewrap"><table><thead><tr><th>โครงการ</th><th>กลุ่มงาน</th><th>งบประมาณ</th><th>ใช้ไป</th><th>สถานะ</th><th>ความก้าวหน้า</th><th>จัดการ</th></tr></thead><tbody id="projectRows"></tbody></table></div>
+      </section>
+      <section id="budgetTab" class="panel hidden"><h2>บันทึกค่าใช้จ่าย</h2><div class="row"><div><label>โครงการ</label><select id="expenseProject"></select></div><div><label>วันที่</label><input id="expenseDate" type="date"></div><div><label>หมวดรายจ่าย</label><input id="expenseCategory"></div><div><label>จำนวนเงิน (บาท)</label><input id="expenseAmount" type="number" min="0.01" step="0.01"></div><div><label>รายละเอียด</label><input id="expenseDesc"></div><div><label>เลขที่เอกสาร</label><input id="expenseDoc"></div><div><label>ลิงก์หลักฐาน Google Drive</label><input id="expenseDrive"></div></div><button onclick="addExpense()">บันทึกค่าใช้จ่าย</button><div id="expenseMsg" class="muted"></div></section>
+      <section id="approval" class="panel hidden"><h2>รายการรออนุมัติ</h2><div id="approvalList"></div></section>
+      <section id="reports" class="panel hidden"><h2>รายงาน</h2><p class="muted">ส่งออกรายงานฐานข้อมูลทั้งหมดเป็น Excel หรือรายงานรายโครงการเป็น PDF</p><button onclick="exportExcel()">ส่งออก Excel ทั้งระบบ</button><div id="reportList"></div></section>
+    </section>
+  </main>
+  <script>
+    let token='',data=null;
+    const money=n=>Number(n||0).toLocaleString('th-TH',{maximumFractionDigits:2});
+    function call(action,payload={}){return new Promise((resolve,reject)=>google.script.run.withSuccessHandler(resolve).withFailureHandler(e=>reject(new Error(e.message||e)) ).api(token,action,payload));}
+    async function doLogin(){const msg=document.getElementById('loginMsg');msg.textContent='กำลังตรวจสอบ...';try{const r=await new Promise((ok,no)=>google.script.run.withSuccessHandler(ok).withFailureHandler(no).login(document.getElementById('email').value,document.getElementById('password').value));token=r.token;document.getElementById('login').classList.add('hidden');document.getElementById('app').classList.remove('hidden');document.getElementById('userArea').textContent=r.user.name+' · '+r.user.role;await refresh();}catch(e){msg.textContent=e.message;}}
+    async function refresh(){data=await call('bootstrap');document.getElementById('count').textContent=data.stats.projectCount;document.getElementById('budget').textContent=money(data.stats.totalBudget);document.getElementById('spent').textContent=money(data.stats.spent);document.getElementById('remaining').textContent=money(data.stats.remaining);renderProjects();renderApproval();}
+    function renderProjects(){const body=document.getElementById('projectRows');body.innerHTML='';const sel=document.getElementById('expenseProject');sel.innerHTML='';data.projects.forEach(p=>{const tr=document.createElement('tr');tr.innerHTML=`<td><b>${esc(p.name)}</b><div class="muted">${esc(p.strategy||'')}</div></td><td>${esc(p.group||'')}</td><td>${money(p.budgetApproved)}</td><td>${money(p.spent)}</td><td><span class="status">${esc(p.approvalStatus||p.status)}</span></td><td><div class="bar"><span style="width:${Math.max(0,Math.min(100,Number(p.progress)||0))}%"></span></div><small>${Number(p.progress)||0}%</small></td><td><button class="secondary" onclick="editProject('${p.projectId}')">แก้ไข</button> <button class="secondary" onclick="submitProject('${p.projectId}')">เสนอ</button> <button class="secondary" onclick="pdf('${p.projectId}')">PDF</button></td>`;body.appendChild(tr);const o=document.createElement('option');o.value=p.projectId;o.textContent=p.name;sel.appendChild(o);});}
+    function renderApproval(){const el=document.getElementById('approvalList');const pending=data.projects.filter(p=>p.approvalStatus==='เสนอแล้ว'||p.status==='รออนุมัติ');el.innerHTML=pending.length?'': '<p class="muted">ไม่มีโครงการรออนุมัติ</p>';pending.forEach(p=>{const d=document.createElement('div');d.className='panel';d.style.margin='10px 0';d.innerHTML=`<b>${esc(p.name)}</b><p class="muted">งบประมาณ ${money(p.budgetApproved)} บาท · ${esc(p.owner||'')}</p><button onclick="approve('${p.projectId}','อนุมัติ')">อนุมัติ</button> <button class="danger" onclick="approve('${p.projectId}','ส่งกลับแก้ไข')">ส่งกลับแก้ไข</button>`;el.appendChild(d);});}
+    function tab(id,btn){document.querySelectorAll('#app>section.panel').forEach(x=>x.classList.add('hidden'));document.getElementById(id).classList.remove('hidden');document.querySelectorAll('.tabs button').forEach(x=>x.classList.remove('active'));btn.classList.add('active');}
+    function newProject(){editProject(null);}
+    function editProject(id){const p=id?data.projects.find(x=>x.projectId===id):{};const name=prompt('ชื่อโครงการ',p.name||'');if(name===null)return;const group=prompt('กลุ่มงาน',p.group||'วิชาการ');if(group===null)return;const budget=prompt('งบประมาณที่เสนอ (บาท)',p.budgetApproved||'0');if(budget===null)return;const owner=prompt('อีเมลผู้รับผิดชอบ',p.owner||'');if(owner===null)return;const strategy=prompt('กลยุทธ์ที่สอดคล้อง',p.strategy||'');if(strategy===null)return;const objective=prompt('วัตถุประสงค์',p.objective||'');if(objective===null)return;const target=prompt('เป้าหมาย',p.target||'');if(target===null)return;call('saveProject',{projectId:id,name,group,budgetApproved:budget,owner,strategy,objective,target,standard:p.standard||'',budgetSource:p.budgetSource||'',startDate:p.startDate||'',endDate:p.endDate||''}).then(refresh).catch(alert);}
+    async function submitProject(id){try{await call('submitProject',{projectId:id});await refresh();alert('ส่งโครงการเพื่ออนุมัติแล้ว');}catch(e){alert(e.message);}}
+    async function approve(id,decision){try{await call('approveProject',{projectId:id,decision});await refresh();}catch(e){alert(e.message);}}
+    async function addExpense(){try{await call('addExpense',{projectId:val('expenseProject'),date:val('expenseDate'),category:val('expenseCategory'),amount:val('expenseAmount'),description:val('expenseDesc'),documentNo:val('expenseDoc'),driveUrl:val('expenseDrive')});document.getElementById('expenseMsg').textContent='บันทึกเรียบร้อย';await refresh();}catch(e){document.getElementById('expenseMsg').textContent=e.message;}}
+    async function pdf(id){try{const r=await call('exportPdf',{projectId:id});window.open(r.url,'_blank');}catch(e){alert(e.message);}}
+    async function exportExcel(){try{const r=await call('exportExcel');window.open(r.url,'_blank');}catch(e){alert(e.message);}}
+    function val(id){return document.getElementById(id).value}function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+  </script>
+</body>
+</html>
